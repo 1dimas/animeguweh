@@ -1,0 +1,3 @@
+-   [x] Update watchAnimeEpisode method to use correct episode URL (/episode/{episode} instead of /anime/{anime}/episode/{episode})
+-   [x] Improve getEpisodeMirrorsRaw method to properly parse download section and group mirrors by quality
+-   [x] Test the changes to ensure videos load properly (Server running on http://0.0.0.0:8000)

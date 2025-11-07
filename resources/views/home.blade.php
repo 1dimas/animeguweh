@@ -97,9 +97,9 @@
         <!-- Search and User -->
         <div class="hidden md:flex items-center space-x-6">
           <div class="relative">
-            <input 
-              type="text" 
-              placeholder="Search anime..." 
+            <input
+              type="text"
+              placeholder="Search anime..."
               class="bg-premium-light border border-premium-accent/30 rounded-full py-2 px-4 pl-10 text-sm text-premium-text focus:outline-none focus:ring-2 focus:ring-premium-highlight w-64 transition-all duration-300"
             >
             <i class="fas fa-search absolute left-3 top-3 text-premium-highlight"></i>
@@ -123,10 +123,10 @@
           Explore thousands of anime series from all genres, updated daily with the latest episodes.
         </p>
         <div class="max-w-2xl mx-auto relative">
-          <input 
-            type="text" 
-            id="mainSearch" 
-            placeholder="Search for anime titles, genres..." 
+          <input
+            type="text"
+            id="mainSearch"
+            placeholder="Search for anime titles, genres..."
             class="w-full px-6 py-4 rounded-full border border-premium-accent/30 bg-premium-light text-premium-text focus:outline-none focus:ring-2 focus:ring-premium-highlight shadow-lg transition-all duration-300"
           >
           <button class="absolute right-2 top-2 bg-premium-highlight hover:bg-premium-text text-premium-dark rounded-full px-6 py-2 font-medium transition-all duration-300 transform hover:scale-105">
@@ -157,9 +157,9 @@
       @foreach($ongoing as $anime)
       <div class="anime-card bg-premium-light rounded-xl overflow-hidden shadow-lg card-hover group animate-fade-in">
         <div class="relative overflow-hidden h-80">
-          <img 
-            src="{{ $anime['thumb'] }}" 
-            alt="{{ $anime['title'] }}" 
+          <img
+            src="{{ $anime['thumb'] }}"
+            alt="{{ $anime['title'] }}"
             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
           >
@@ -178,17 +178,17 @@
           </div>
         </div>
         <div class="p-4">
-           <a 
-              href="{{ url('/anime/' . $anime['endpoint']) }}" 
+           <a
+              href="{{ url('/anime/' . $anime['endpoint']) }}"
               class="text-xs bg-premium-accent hover:bg-premium-highlight text-premium-dark px-3 py-1 rounded-full transition-colors duration-300"
             >
-          
+
             <h3 class="font-semibold text-premium-text mb-1 truncate">{{ $anime['title'] }}</h3>
             <div class="flex justify-between items-center">
             <span class="text-xs text-premium-highlight">New Episode</span>
           </a>
-            <a 
-              href="{{ url('/anime/' . $anime['endpoint']) }}" 
+            <a
+              href="{{ url('/anime/' . $anime['endpoint']) }}"
               class="text-xs bg-premium-accent hover:bg-premium-highlight text-premium-dark px-3 py-1 rounded-full transition-colors duration-300"
             >
               <i class="fas fa-play mr-1"></i> Watch
@@ -220,9 +220,9 @@
       @foreach($completed as $anime)
       <div class="anime-card bg-premium-light rounded-xl overflow-hidden shadow-lg card-hover group animate-fade-in">
         <div class="relative overflow-hidden h-80">
-          <img 
-            src="{{ $anime['thumb'] }}" 
-            alt="{{ $anime['title'] }}" 
+          <img
+            src="{{ $anime['thumb'] }}"
+            alt="{{ $anime['title'] }}"
             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
           >
@@ -247,8 +247,8 @@
           <h3 class="font-semibold text-premium-text mb-1 truncate">{{ $anime['title'] }}</h3>
           <div class="flex justify-between items-center">
             <span class="text-xs text-premium-highlight">Full Series</span>
-            <a 
-              href="{{ url('/anime/' . $anime['endpoint']) }}" 
+            <a
+              href="{{ url('/anime/' . $anime['endpoint']) }}"
               class="text-xs bg-premium-accent hover:bg-premium-highlight text-premium-dark px-3 py-1 rounded-full transition-colors duration-300"
             >
               <i class="fas fa-play mr-1"></i> Watch
@@ -308,21 +308,21 @@
       // Search functionality
       const searchInput = document.getElementById("mainSearch");
       const animeCards = document.querySelectorAll(".anime-card");
-      
+
       searchInput.addEventListener("input", function() {
         const filter = searchInput.value.toLowerCase();
-        
+
         animeCards.forEach(function(card) {
           const title = card.querySelector("h3").textContent.toLowerCase();
           const genres = card.querySelectorAll(".text-xs.bg-premium-accent");
           let genreMatch = false;
-          
+
           genres.forEach(genre => {
             if (genre.textContent.toLowerCase().includes(filter)) {
               genreMatch = true;
             }
           });
-          
+
           if (title.includes(filter) || genreMatch) {
             card.style.display = "block";
             card.classList.add("animate-slide-up");
