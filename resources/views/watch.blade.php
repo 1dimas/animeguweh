@@ -143,18 +143,18 @@
 
             const savedResolution = localStorage.getItem('lastResolution');
             if (savedResolution && mirrors[savedResolution]) {
-                document.querySelector(#resolutionButtons button[data-resolution="${savedResolution}"])?.click();
+                document.querySelector(`#resolutionButtons button[data-resolution="${savedResolution}"]`)?.click();
 
                 setTimeout(() => {
                     const savedServer = localStorage.getItem('lastServer');
                     if (savedServer) {
-                        const serverBtn = document.querySelector(#serverButtons button[data-url="${savedServer}"]);
+                        const serverBtn = document.querySelector(`#serverButtons button[data-url="${savedServer}"]`);
                         serverBtn?.click();
                     }
                 }, 300);
             } else {
                 const firstResolution = Object.keys(mirrors)[0];
-                document.querySelector(#resolutionButtons button[data-resolution="${firstResolution}"])?.click();
+                document.querySelector(`#resolutionButtons button[data-resolution="${firstResolution}"]`)?.click();
             }
 
             fullscreenBtn.addEventListener('click', () => {

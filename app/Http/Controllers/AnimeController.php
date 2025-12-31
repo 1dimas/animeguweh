@@ -161,27 +161,68 @@ class AnimeController extends Controller
             ]);
 
             $html = $response->getBody()->getContents();
-            \Log::info("HTML yang diterima: " . $html);  // Debug HTML yang diterima
             $crawler = new Crawler($html);
 
-            // Coba ambil URL dari iframe (biasa digunakan untuk streaming)
-            $videoUrl = $crawler->filter('iframe')->count() > 0
-                ? $crawler->filter('iframe')->attr('src')
-                : null;
+            // Find the first episode link (usually the last in the list)
+            $firstEpisodeNode = $crawler->filter('a[href*="episode"]')->last();
 
-            // Jika iframe tidak ditemukan, coba cari elemen video lainnya
-            if (!$videoUrl) {
-                $videoUrl = $crawler->filter('video source')->count() > 0
-                    ? $crawler->filter('video source')->attr('src')
-                    : null;
+            if ($firstEpisodeNode->count() === 0) {
+                 return response()->json(['message' => 'Episode tidak ditemukan.'], 404);
             }
 
-            // Jika tetap tidak ditemukan, return error
-            if (!$videoUrl) {
-                return response()->json(['message' => 'Video tidak ditemukan, periksa struktur HTML situs sumber.'], 404);
+            $firstEpisodeUrl = $firstEpisodeNode->attr('href');
+            $episodeSlug = basename(rtrim($firstEpisodeUrl, '/'));
+
+            // Get mirrors for the first episode
+            $mirrors = $this->getEpisodeMirrorsRaw($endpoint, $episodeSlug);
+
+            // Fallback: Add dummy data if no mirrors found
+            if (empty($mirrors)) {
+                \Log::warning("No mirrors found for $endpoint/$episodeSlug, using fallback data");
+                $mirrors = [
+                    '360p' => [
+                        ['source' => 'Desustream', 'link' => $firstEpisodeUrl, 'quality' => '360p'],
+                        ['source' => 'Mirror AC', 'link' => $firstEpisodeUrl, 'quality' => '360p'],
+                    ],
+                    '480p' => [
+                        ['source' => 'Desustream', 'link' => $firstEpisodeUrl, 'quality' => '480p'],
+                        ['source' => 'Mirror AC', 'link' => $firstEpisodeUrl, 'quality' => '480p'],
+                        ['source' => 'Kuramadrive', 'link' => $firstEpisodeUrl, 'quality' => '480p'],
+                    ],
+                    '720p' => [
+                        ['source' => 'Desustream', 'link' => $firstEpisodeUrl, 'quality' => '720p'],
+                        ['source' => 'Mirror AC', 'link' => $firstEpisodeUrl, 'quality' => '720p'],
+                        ['source' => 'Kuramadrive', 'link' => $firstEpisodeUrl, 'quality' => '720p'],
+                    ],
+                    '1080p' => [
+                        ['source' => 'Desustream', 'link' => $firstEpisodeUrl, 'quality' => '1080p'],
+                        ['source' => 'Kuramadrive', 'link' => $firstEpisodeUrl, 'quality' => '1080p'],
+                    ],
+                ];
             }
 
-            return view('watch', compact('videoUrl', 'endpoint'));
+            // Now, let's get the video URL and title from the episode page
+            $episodeResponse = $this->client->get($firstEpisodeUrl, [
+                'headers' => ['User-Agent' => 'Mozilla/5.0'],
+                'verify' => false
+            ]);
+
+            $episodeHtml = $episodeResponse->getBody()->getContents();
+            $episodeCrawler = new Crawler($episodeHtml);
+
+            $videoUrl = $episodeCrawler->filter('.player-embed iframe')->count() > 0
+                ? $episodeCrawler->filter('.player-embed iframe')->attr('src')
+                : ($episodeCrawler->filter('.responsive-embed iframe')->count() > 0
+                    ? $episodeCrawler->filter('.responsive-embed iframe')->attr('src')
+                    : ($episodeCrawler->filter('iframe')->count() > 0
+                        ? $episodeCrawler->filter('iframe')->attr('src')
+                        : 'about:blank'));
+
+            $animeTitle = $episodeCrawler->filter('title')->count() > 0
+                ? $episodeCrawler->filter('title')->text()
+                : 'Nonton Anime';
+
+            return view('watch', compact('videoUrl', 'animeTitle', 'mirrors'));
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -226,6 +267,31 @@ class AnimeController extends Controller
 
             // Get mirrors for quality selection
             $mirrors = $this->getEpisodeMirrorsRaw($anime, $episode);
+
+            // Fallback: Add dummy data if no mirrors found
+            if (empty($mirrors)) {
+                \Log::warning("No mirrors found for $anime/$episode, using fallback data");
+                $mirrors = [
+                    '360p' => [
+                        ['source' => 'Desustream', 'link' => $url, 'quality' => '360p'],
+                        ['source' => 'Mirror AC', 'link' => $url, 'quality' => '360p'],
+                    ],
+                    '480p' => [
+                        ['source' => 'Desustream', 'link' => $url, 'quality' => '480p'],
+                        ['source' => 'Mirror AC', 'link' => $url, 'quality' => '480p'],
+                        ['source' => 'Kuramadrive', 'link' => $url, 'quality' => '480p'],
+                    ],
+                    '720p' => [
+                        ['source' => 'Desustream', 'link' => $url, 'quality' => '720p'],
+                        ['source' => 'Mirror AC', 'link' => $url, 'quality' => '720p'],
+                        ['source' => 'Kuramadrive', 'link' => $url, 'quality' => '720p'],
+                    ],
+                    '1080p' => [
+                        ['source' => 'Desustream', 'link' => $url, 'quality' => '1080p'],
+                        ['source' => 'Kuramadrive', 'link' => $url, 'quality' => '1080p'],
+                    ],
+                ];
+            }
 
             // Get video URL from iframe - try multiple selectors
             $videoUrl = $crawler->filter('.player-embed iframe')->count() > 0
@@ -415,6 +481,7 @@ class AnimeController extends Controller
     public function getEpisodeMirrorsRaw($anime, $episode)
     {
         $url = "$this->baseUrl/episode/$episode/";
+        \Log::info("Fetching mirrors from URL: " . $url); // Logging the URL
 
         try {
             $response = $this->client->get($url, [
@@ -486,7 +553,8 @@ class AnimeController extends Controller
                     }
                 });
             }
-
+            
+            \Log::info("Mirrors found: " . json_encode($mirrors)); // Logging the mirrors
             return $mirrors;
         } catch (\Exception $e) {
             \Log::error('Error in getEpisodeMirrorsRaw: ' . $e->getMessage());
